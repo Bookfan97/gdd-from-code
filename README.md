@@ -1,7 +1,5 @@
 # gdd-from-code
 
-> PROTOTYPE DRAFT — throwaway, for reaction on DIM #6193. Not the final README.
-
 Generate a Game Design Document from your game codebase. gdd-from-code is a skill for AI coding agents that scans an existing game repo and drafts a full, structured GDD you can keep editing on [gamedesigndoc.online](https://gamedesigndoc.online) — no blank page.
 
 **How it works:** detect engine → read the repo's structure (README, manifests, config, layout) → targeted read of game code (capped at ~30 files) → fill a 13-section GDD skeleton → write `gdd.md` + `gdd.html` locally → optionally post to gamedesigndoc.online.
