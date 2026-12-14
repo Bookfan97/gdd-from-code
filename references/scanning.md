@@ -15,7 +15,10 @@ Detect the engine from manifests and layout:
 **Then apply the game-signal gate.** Proceed only if at least one holds:
 
 - an engine manifest was found (Godot/Unity/Unreal), **or**
-- game keywords appear in the README or package manifest — game, gameplay, player, enemy, level, score, physics, roguelike, platformer, RPG, and similar.
+- game-project file types exist anywhere in the repo: `.unity`, `.prefab`, `.tscn`, `.uproject` (scene/asset files of an actual game), **or**
+- **gameplay-mechanics** keywords appear in the README — player, enemy, gameplay, physics, wave, score, health, loot, boss, dungeon, roguelike, platformer — **or** the package manifest depends on a game framework — phaser, pixi, playcanvas, babylon, kaboom, godot (dependency *names* are not gameplay evidence: a job-queue package called "pg-boss" once passed a naive keyword scan).
+
+Bare "game" or "game design" does **not** qualify on its own: that phrase is equally at home in tools *about* games (this rule exists because hostile runs against a game-design-document editor passed the gate — smoke run, DIM #6194).
 
 No signal → **abort**: one friendly paragraph saying this skill is for game codebases and no game signals were found. Write no files. Do not apologise repeatedly, do not emit empty sections.
 
