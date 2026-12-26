@@ -50,7 +50,22 @@
 
   Add a fifth case only when a new failure class appears.
 - **Rubric:** scored checklist over five axes — scannability, code-grounded specificity, calibrated confidence, explicit missing-rationale, coverage-vs-floor — each with a threshold, **plus negative gates:** the run fails outright if the document states a confident guess where the code was silent. Freeform LLM-judge impressions are not acceptable.
-- **When it runs:** manual-on-change — the full four-repo rubric run is a gate before any scanning/skeleton change ships, executed by an agent session. CI runs only free structural checks: generated files exist, markers are typed, TOC anchors present.
+- **When it runs:** manual-on-change — the full four-repo rubric run is a gate before any scanning/skeleton change ships, executed by an agent session. CI runs only free structural checks: generated files exist, markers are typed, TOC anchors present, `gdd.md` contains only importer-supported constructs (§6).
+
+### 5. Gap wizard (ticket: Gap wizard and upload-safe markdown profile)
+
+- **Markers first, wizard second.** Generation always completes non-interactively first — `gdd.md` + `gdd.html` are written with typed markers exactly as §1 specifies. Only then, **if gaps exist and the session is interactive**, the skill walks the human through them.
+- **Every typed marker and every open question gets a prompt**, presented section by section. **Each question is skippable** — a skipped gap keeps its exact typed marker in the output. The wizard rewrites `gdd.md` and `gdd.html` with each accepted answer.
+- **All four marker causes are promptable** — the human may know what the code cannot say (the Blueprint author knows their combat system; the author knows the art direction).
+- Non-interactive sessions (no TTY, automated runs, CI) skip the wizard entirely and keep markers. The four-case evaluation roster is unaffected — it grades non-interactive output, which the wizard only ever upgrades.
+- Wizard-before-generation (interview-first) is explicitly rejected: the scan is what discovers *which* gaps are real; asking about everything upfront is the interview tax prompt-based tools charge.
+
+### 6. Upload-safe markdown profile (ticket: Gap wizard and upload-safe markdown profile)
+
+The README promises "paste the contents of gdd.md — headings, lists, bold and links all convert." That converter (`markdown-paste.ts` on the site) supports exactly: **ATX headings, bullet lists, ordered lists, paragraphs, and inline bold / italic / code / links.** Tables, blockquotes, horizontal rules, images and checkboxes arrive as raw text lines.
+
+- **Delivery rule:** the generator emits only supported constructs. No tables — structured data becomes heading + list structures; no blockquotes, HRs, images, or task-list syntax anywhere in `gdd.md`.
+- **Enforced by the free CI check** (§4): a structural scan of `gdd.md` for unsupported constructs fails the build.
 
 ## Build order
 
@@ -60,7 +75,8 @@
 3. Coverage-first ordering + `scanning.md:29` fix.
 4. Skeleton output changes: 14 sections, typed markers with localized truncation notes, TOC + per-section summaries, Audience/References fields, Scope aggregation.
 5. Bounded binary extraction pass.
-6. **Acceptance re-run:** the full roster through the updated skill must pass the rubric, including its negative gates.
+6. **Acceptance re-run:** the full roster through the updated skill must pass the rubric, including its negative gates (non-interactive — markers only).
+7. **Gap wizard** (§5) — the post-generation interactive pass; it upgrades marker output and therefore does not affect the acceptance run at step 6.
 
 ## Cost impact
 
