@@ -27,7 +27,7 @@ Single source of truth for the generated document. Both outputs mirror each othe
 
 **Every section opens with one-paragraph high-level summary before its detail** (Rouse's rule: these documents are reference materials, not novels).
 
-**Size target: 5–15 pages.** Gameplay systems is the largest section; Story & world stays proportional to the game's actual narrative content — a systems game gets a thin Story section and that is correct.
+**Size target: ~5–15 pages — an aspiration, never a quota.** Do not pad to reach 5: a short honest document (inventory-grade repos and code skeletons routinely land near 4) passes; config enumeration, filler prose, or restated bullets to hit the floor fail the "reference materials, not novels" rule. Gameplay systems is the largest section — including on tiny repos where the Scope & open questions aggregation runs long: grow that section with real code findings or let Scope lead, but never grow either with padding. Story & world stays proportional to the game's actual narrative content — a systems game gets a thin Story section and that is correct.
 
 ## Fill rules
 
@@ -43,7 +43,7 @@ Single source of truth for the generated document. Both outputs mirror each othe
 
   One marker per empty section — no `TODO:` tokens, no scatter. **Every marker, and every partial gap, appears in the Scope & open questions aggregation** — that is a requirement, not a convenience.
 - **Partial sections** (some findings, real gaps): write what was found, then the gap as one short prose question, and list that question in the aggregation too. The marker line is only for whole-section emptiness.
-- **Never invent.** Genre guesses, pillar statements, hook claims without evidence → marker or a hedged "inferred from …" attribution. A starting point that lies is worse than one that's honest about gaps.
+- **Never invent.** Genre guesses, pillar statements, hook claims without evidence → marker or a hedged "inferred from …" attribution. A starting point that lies is worse than one that's honest about gaps. **Verify before citing:** every path in the document must be checked to exist (`ls`/`find`) and every count checked against the tree — an acceptance run once invented three plausible-looking paths; they scored as fiction until caught. A path that fails verification becomes a hedged description or a marker, never a guess.
 
 ## Format constraints
 

@@ -19,7 +19,7 @@ Detect the engine from manifests and layout:
 - **Class A — engine manifest:** Godot / Unity / Unreal manifest found, **or**
 - **Class B — game-project file types anywhere in the repo:** `.unity`, `.prefab`, `.tscn`, `.uproject`, `game.project`, `.love`, `.p8`, **or**
 - **Class C — the package manifest depends on a game framework:** phaser, pixi, playcanvas, babylon, kaboom, godot (dependency *names* are not gameplay evidence: a job-queue package called "pg-boss" once passed a naive keyword scan), **or**
-- **Class D — gameplay keywords co-occurring with structure:** gameplay-mechanics keywords — player, enemy, gameplay, physics, wave, score, health, loot, boss, dungeon, roguelike, platformer — appear in the README **or the package manifest's description/keywords fields** (one rule, both places, always), **and** the repo also shows class B or C evidence **or** game-asset evidence (dedicated asset directories holding audio or sprite/tile files beyond logos and screenshots).
+- **Class D — gameplay keywords co-occurring with structure:** gameplay-mechanics keywords — player, enemy, gameplay, physics, wave, score, health, loot, boss, dungeon, roguelike, platformer — appear in the README **or the package manifest's description/keywords fields** (one rule, both places, always), **and** the repo also shows class B or C evidence **or** game-asset evidence: **≥2 audio or sprite/tile files** (not logos or screenshots) inside directories conventionally named for game content — `Assets/`, `assets/`, `res/`, `resources/`, `art/`, `sprites/`, `audio/`, `sfx/`, `music/`. Web-convention directories (`public/`, `static/`) do **not** count: site icons and a notification chime are not game assets (one stray `.mp3` in a docs site's `public/` was the identified weak link).
 
 Classes A, B, C pass on their own: they are structure, not prose. Class D alone never passes — README prose about games is the evidence class that let a game-design-document *editor* through (smoke run, DIM #6194) and let a monitoring tool's "score and health of your services" prose qualify. Bare "game" or "game design" never qualifies, with or without structure.
 
@@ -35,13 +35,13 @@ Read: `README` (and `docs/` if present), manifests (`package.json`, `project.god
 
 This stage produces the raw material for Identity, Summary, Technical notes, and the directory hints stage 3 uses. It also detects the **inventory-grade condition** (next section) before stage 3 runs.
 
-**Inventory-grade condition — engine manifest present, zero readable game code** (every gameplay file is a binary the scan skips, e.g. Blueprint-only Unreal): do **not** abort and do **not** pretend. Run stage 3 against what *is* readable — configs, manifests, file trees, asset names — and emit the document in inventory-grade mode: every design-bearing section that cannot be filled gets the `engine-format unreadable` marker (see `references/skeleton.md`), and the Content inventory carries the file tree honestly. The structure pass already found the design lives in binaries; say so where the reader will look.
+**Inventory-grade condition — engine manifest present, zero readable game code** (every gameplay file is a binary the scan skips, e.g. Blueprint-only Unreal): do **not** abort and do **not** pretend. Run stage 3 against what *is* readable — configs, manifests, file trees, asset names — and emit the document in inventory-grade mode. The skeleton's whole-section rule still governs: a design section wholly owned by binaries gets the `engine-format unreadable` marker; a partially readable section (some config evidence, binary depth missing) gets its findings plus one prose question, exactly like any other partial section. Content inventory carries the file tree honestly, and Technical notes states the mode. The structure pass already found the design lives in binaries; say so where the reader will look.
 
 ## Stage 3 — targeted read (soft cap ≈30 files)
 
 **Coverage-first ordering.** Budget is spent in two passes so no section is starved by position:
 
-- **Pass A — one read per section.** Every one of the 14 skeleton sections gets its single best target read first: entry points/main loop (Core loop), systems code (Gameplay systems), save/economy data (Progression & economy), story/dialogue content (Story & world), input/UI bindings (Interface & controls), asset dirs counted+sampled (Art style, Audio, Content inventory), docs passages (Hook, Design pillars), build/config (Identity, Summary, Scope & open questions, Technical notes).
+- **Pass A — one read per section.** Every one of the 14 skeleton sections gets its single best target read first: entry points/main loop (Core loop), systems code (Gameplay systems), save/economy data (Progression & economy), story/dialogue content (Story & world), input/UI bindings (Interface & controls), asset dirs counted+sampled (Art style, Audio, Content inventory), docs passages (Hook, Design pillars), build/config (Identity, Summary, Scope & open questions, Technical notes). **The unit is the file, not the section:** one README opened for four sections is one read; the promise is that no *section* goes unread, not that sections consume distinct files.
 - **Pass B — value-ordered second reads.** Only after every section has evidence (or a known gap) does the budget buy second reads, deepest-value first: more systems code, more economy/story/UI files.
 
 Priority is therefore *coverage before depth*: on any repo bigger than the cap, story and UI get their first read before mechanics get their fifth.
@@ -52,7 +52,7 @@ Priority is therefore *coverage before depth*: on any repo bigger than the cap, 
 
 Skip always: `node_modules/`, `Library/`, `.git/`, build outputs, binaries outside the bounded sweep, vendored deps, lockfiles, minified bundles.
 
-Adjacent free evidence: when docs are thin, `git log --oneline -20` costs no budget and often carries design intent ("add boss phase 2") — structure-pass material for Hook and Design pillars.
+Adjacent free evidence: when docs are thin **and the target is a git working tree**, `git log --oneline -20` costs no budget and often carries design intent ("add boss phase 2") — structure-pass material for Hook and Design pillars. Not a git repo → skip silently; at most one Technical-notes line saying history was unavailable.
 
 ## Cost posture
 

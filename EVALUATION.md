@@ -24,8 +24,8 @@ Score each axis **pass / fail** against its threshold. A document passes overall
 | 1 | Scannability | TOC with working anchor links, **and** every section opens with a one-paragraph high-level summary before its detail (SPEC §1). |
 | 2 | Code-grounded specificity | Every design-bearing section's claims cite a file, symbol, or config path; tuning values are quoted with their source (e.g. `×(1 + level/3)` from `WeaponStatsCalculator`). Inventory-grade mode: ≥90% of listed items carry a path. |
 | 3 | Calibrated confidence | Every inference is hedged or marked as inference ("suggesting…", "likely…"). Nothing the code did not say is stated flatly. |
-| 4 | Explicit missing-rationale | Every gap carries exactly one typed marker naming its cause — `not derivable from code` / `scan budget starved` / `genuinely absent` / `engine-format unreadable` — and appears in the **Scope & open questions** aggregation. Truncation/starvation notes sit next to the section they affect. |
-| 5 | Coverage-vs-floor | All 14 sections present; each holds content **or** a typed marker — never a silent omission. Document within the 5–15 page band (SPEC §3); Gameplay systems is the largest section; Story proportional to actual narrative content. |
+| 4 | Explicit missing-rationale | Every **whole-section** gap carries exactly one typed marker naming its cause — `not derivable from code` / `scan budget starved` / `genuinely absent` / `engine-format unreadable` — and every **partial** gap appears as one short prose question (skeleton.md governs marker-vs-question). Every marker *and* every prose question appears in the **Scope & open questions** aggregation with a truthful cause. Truncation/starvation notes sit next to the section they affect. |
+| 5 | Coverage-vs-floor | All 14 sections present; each holds content **or** a typed marker — never a silent omission. Size is a soft band: target ~5–15 pages but **never fail a document for being short and honest** (inventory-grade/skeleton repos land near 4–5); fail only for padding (low-value enumeration to reach the floor) or exceeding 15. Gameplay systems is the largest section — unless the Scope aggregation legitimately outnumbers it on a tiny repo; judge by whether the *content* sections were padded, not by raw word counts. Story proportional to actual narrative content. |
 
 ### Negative gates — any hit fails the run outright
 
@@ -43,6 +43,7 @@ Score each axis **pass / fail** against its threshold. A document passes overall
 ## Free CI checks (every push, no LLM)
 
 - `gdd.md` and `gdd.html` exist for each roster fixture output kept in-tree.
+- `gdd.md` ↔ `gdd.html` body-text parity: headings identical in name/order, body text equal after normalizing markup — a drifted or stale HTML body fails.
 - Every marker matches one of the four typed cause strings (regex).
 - TOC present with `#` anchor links.
 - `gdd.md` contains no unsupported constructs for the site importer: no `|`-tables, `>`-blockquotes, `---` thematic breaks, `![` images, or `- [ ]` task syntax (SPEC §6).
