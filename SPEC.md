@@ -89,7 +89,7 @@ Full evaluation = 4 repo runs × agent tokens, executed per change (manual-on-ch
 | Per-element confidence scores (autodoc-style) | An implementation technique usable inside the locked decisions | Rubric calibration shows the calibrated-confidence axis can't be judged without them |
 | Chained structure→functionality prompts (CodeDocs) | This is *how* to implement coverage-first, not a separate decision | Coverage-first underperforms in the acceptance re-run (build order 6) |
 | Delivery polish (auto-post gate messaging, gdd.html fidelity) | Never resolved by this map's evidence | A delivery-path failure appears in a roster run or user reports |
-| README / install-doc rewrite | Depends on final spec shape | The spec is accepted and changes ship |
+| README / install-doc rewrite | ~~Deferred~~ — **shipped**: rewritten for 14 sections, typed markers and the wizard once this spec was accepted (post-acceptance commit on `main`) | — |
 
 ## Out of scope
 
