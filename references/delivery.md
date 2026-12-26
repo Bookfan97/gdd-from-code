@@ -1,8 +1,8 @@
 # Delivery: local files, optional MCP post, paste recipe
 
-Files are always success. Stage 5 writes `gdd.md` + `gdd.html` to the repo root **regardless of what stage 6 does**. Delivery problems print a hint and exit successfully — never fail a run whose document already exists.
+Files are always success. Stage 5 writes `gdd.md` + `gdd.html` to the repo root **regardless of what stage 7 does** (and the stage-6 wizard, when it runs, rewrites them in place first). Delivery problems print a hint and exit successfully — never fail a run whose document already exists.
 
-## Stage 6a — no `GDD_API_KEY` (the default)
+## Stage 7a — no `GDD_API_KEY` (the default)
 
 Print exactly one line:
 
@@ -10,7 +10,7 @@ Print exactly one line:
 
 Then give the paste recipe (below). Done. No key hunt, no error.
 
-## Stage 6b — `GDD_API_KEY` set: post via MCP
+## Stage 7b — `GDD_API_KEY` set: post via MCP
 
 `POST https://gamedesigndoc.online/api/mcp` — a stateless Streamable-HTTP MCP server; each JSON-RPC request stands alone, no session to init.
 
