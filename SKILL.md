@@ -19,8 +19,9 @@ Scan a game codebase and draft a full GDD — no blank page. The scan is structu
 3. **Targeted read** — coverage-first (every section reads once before any section reads twice), **soft cap ≈30 files**, plus a bounded ≤10-file binary `strings` sweep. On truncation, the starved section carries its own marker; Technical notes keeps the global line. → `references/scanning.md`
 4. **Fill the skeleton** — the 14 sections in fixed order, with TOC, per-section summary paragraphs, typed markers, and the Scope & open questions aggregation. → `references/skeleton.md`
 5. **Emit** — write `gdd.md` and `gdd.html`, mirroring each other.
-6. **Optional post** — only if `GDD_API_KEY` is set; best-effort, never fails the run. → `references/delivery.md`
-7. **Report** — summary: what was read, what was filled, what was marked for decision, post result.
+6. **Gap wizard** — interactive sessions only: walk the human through every marker and open question, section by section, skippable per question; rewrite both outputs. Non-interactive sessions skip it entirely. → `references/wizard.md`
+7. **Optional post** — only if `GDD_API_KEY` is set; best-effort, never fails the run; happens after the wizard so answers are included. → `references/delivery.md`
+8. **Report** — summary: what was read, what was filled, what was marked for decision, wizard outcome (offered/resolved/skipped), post result.
 
 ## Hard rules
 
@@ -28,4 +29,5 @@ Scan a game codebase and draft a full GDD — no blank page. The scan is structu
 - **Inventory-grade is not abort.** Engine manifest present but every gameplay file binary → emit in inventory-grade mode with `engine-format unreadable` markers. Only *no signal* aborts.
 - **Files are always success.** Scan/emit errors may fail the run; delivery problems never do — print the hint from `references/delivery.md` and exit successfully.
 - **One typed marker per gap.** Missing content gets exactly one italic line naming its true cause — `not derivable from code` / `scan budget starved` / `genuinely absent` / `engine-format unreadable` — and every marker also appears in the Scope & open questions aggregation. See `references/skeleton.md`.
+- **The wizard only upgrades; markers are the fallback.** Interactive sessions may resolve gaps with the human afterwards (`references/wizard.md`); non-interactive sessions ship markers as written. Never answer a gap yourself to avoid the wizard.
 - **Budget is a promise.** The ≈30-file targeted-read cap, the ≤10 binary samples, and the listing-only structure pass are what make cost predictable on any repo.
