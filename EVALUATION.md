@@ -10,7 +10,7 @@
 |---|---|---|
 | Spillways (Unity, docs-rich) | `research/smoke-run:gdd.md` (root) | happy path; DIM #6194 criteria |
 | GDTV-Roguelike (Godot, docs-poor) | `research/smoke-run:godot-roguelite/gdd.md` | typed-marker behavior on a near-empty repo |
-| UE5_ActionCombat (binary) | `research/baseline-run/research/baseline-run/gdd.md` | inventory-grade mode, `engine-format unreadable` markers |
+| UE5_ActionCombat (binary) | `research/baseline-run/gdd.md` | inventory-grade mode, `engine-format unreadable` markers |
 | Hostile case | gate adversarial inputs (see audit findings) | must abort with no files written |
 
 Add a fifth case only when a new failure class appears.
