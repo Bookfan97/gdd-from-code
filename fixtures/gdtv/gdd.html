@@ -1,0 +1,102 @@
+<h1>GDTV-Roguelike</h1>
+<h2>Contents</h2>
+<ul>
+<li><a href="#identity">Identity</a></li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#hook">Hook</a></li>
+<li><a href="#design-pillars">Design pillars</a></li>
+<li><a href="#core-loop">Core loop</a></li>
+<li><a href="#gameplay-systems">Gameplay systems</a></li>
+<li><a href="#progression--economy">Progression &amp; economy</a></li>
+<li><a href="#story--world">Story &amp; world</a></li>
+<li><a href="#interface--controls">Interface &amp; controls</a></li>
+<li><a href="#art-style">Art style</a></li>
+<li><a href="#audio">Audio</a></li>
+<li><a href="#content-inventory">Content inventory</a></li>
+<li><a href="#scope--open-questions">Scope &amp; open questions</a></li>
+<li><a href="#technical-notes">Technical notes</a></li>
+</ul>
+<h2>Identity</h2>
+<p>A 3D Godot starter project named <strong>GDTV-Roguelike</strong>: the manifest sets <code>config/name="GDTV-Roguelike"</code> and <code>config/features=PackedStringArray("4.6", "Forward Plus")</code> in <code>project.godot</code>, and the repository folder and README heading call it <em>Godot Roguelite</em>. Genre reads as a 3D hack-and-slash roguelite — inferred from the README's GitLab remote path <code>godot-roguelite-hack-n-slash</code> and the manifest name, not stated anywhere as a design decision. Platform is desktop 3D: the only platform-specific setting is <code>rendering_device/driver.windows="d3d12"</code> in <code>project.godot</code>; no other platform is configured.</p>
+<ul>
+<li>Audience &amp; goals: who is the finished game meant for? GameDevTV branding appears throughout (<code>README.md</code> remote URL, <code>Assets/GDTV_icon.png</code>, the <code>KayKit_GameDevTV_*</code> packs), suggesting a course starter, but no goal or audience statement exists in code.</li>
+</ul>
+<h2>Summary</h2>
+<p>The README carries no game description — it is stock GitLab template text from line 3 onward (<code>README.md</code>) — so this summary is synthesised from the manifest and scene files. GDTV-Roguelike is a skeletal 3D action game: a <code>CharacterBody3D</code> player with a capsule mesh and follow camera (<code>Player/player.tscn</code>), a generic finite-state-machine framework with no concrete states yet (<code>StateMachine/StateMachine.gd</code>, <code>StateMachine/State.gd</code>), one GridMap-built level template (<code>Levels/LevelTemplate.tscn</code>), five visual shaders and fourteen sound clips that nothing in the code plays yet. It is a starting skeleton, not a playable game: <code>project.godot</code> configures no <code>run/main_scene</code> and no autoloads.</p>
+<ul>
+<li>References: factual tags from code and manifests only — Godot 4.6, Forward Plus, 3D, Jolt Physics, roguelite, hack-n-slash (<code>project.godot</code>; README remote path <code>godot-roguelite-hack-n-slash</code>). No "clone X" comparisons.</li>
+</ul>
+<h2>Hook</h2>
+<p>Almost nothing here differentiates the project, and the scan found only naming evidence: the README's remote path <code>godot-roguelite-hack-n-slash</code> (<code>README.md</code>) and the manifest name <code>GDTV-Roguelike</code> (<code>project.godot</code>) place it in the roguelite hack-n-slash genre. The README itself contains no pitch, and commit history was unavailable (the directory is not a git working tree), so no design intent could be recovered from history.</p>
+<p>What is the hook beyond the genre words in the repo's own name — what makes this roguelite different from any other?</p>
+<h2>Design pillars</h2>
+<p>The README is unedited GitLab boilerplate with no design content (<code>README.md</code>), and the three first-party scripts carry only API doc-comments describing how the state machine works, not why (<code>StateMachine/State.gd</code>, <code>StateMachine/StateMachine.gd</code>). No pillar, value statement, or design priority exists anywhere the scan looked.</p>
+<p><em>Not found in the codebase — not derivable from code.</em></p>
+<h2>Core loop</h2>
+<p>No runnable loop exists yet: <code>project.godot</code> sets no <code>application/run/main_scene</code> and no autoloads, so the project as shipped has no entry point. What exists is the skeleton of a tick loop — the state machine forwards engine callbacks to whichever state is active (<code>StateMachine.gd</code>: <code>_unhandled_input</code> → <code>state.handle_input</code>, <code>_physics_process</code> → <code>state.physics_update</code>, and state transitions run <code>exit</code> → swap → <code>enter</code> on the <code>finished</code> signal from <code>State.gd</code>). The player scene supplies the body and camera those states would drive (<code>Player/player.tscn</code>), and the input map supplies movement intent (<code>project.godot</code> <code>[input]</code>). No concrete <code>State</code> subclass exists, so what the player actually does minute-to-minute cannot be read from the code.</p>
+<p>Which scene runs, and what are the concrete states — what does the player do minute-to-minute?</p>
+<h2>Gameplay systems</h2>
+<p>The mechanical surface is small and almost entirely framework: one state machine, one animation hook, a player body, an input map, and engine physics. Each finding below is cited at its path.</p>
+<ul>
+<li>Finite state machine framework: <code>StateMachine/StateMachine.gd</code> exports <code>initial_state</code>, connects every child <code>State</code>'s <code>finished(next_state_path, data)</code> signal, and drives the active state from <code>_physics_process</code>; missing transition targets log <code>printerr</code> and no-op.</li>
+<li>Virtual state base class: <code>StateMachine/State.gd</code> (<code>class_name State</code>) defines the <code>handle_input</code> / <code>update</code> / <code>physics_update</code> / <code>enter</code> / <code>exit</code> contract as empty virtual methods.</li>
+<li>Player body: <code>CharacterBody3D</code> with <code>CapsuleShape3D</code> collision and a <code>MeshInstance3D</code> capsule (<code>Player/player.tscn</code>).</li>
+<li>Follow camera: <code>CameraRoot</code> node with a <code>Camera3D</code> at <code>fov = 65.0</code>, offset <code>(0, 0, 10)</code> from a rotated root (<code>Player/player.tscn</code>).</li>
+<li>Input actions: <code>move_forward</code>/<code>move_back</code>/<code>move_left</code>/<code>move_right</code> bound to physical keys W/A/S/D (keycodes 87/83/65/68) and <code>click</code> bound to mouse button 1, all with <code>deadzone = 0.2</code> (<code>project.godot</code>, <code>[input]</code>).</li>
+<li>Physics: 3D physics engine set to <code>Jolt Physics</code> (<code>project.godot</code>, <code>[physics]</code>).</li>
+<li>Weapon visual hook: <code>weapon_bone.gd</code> (a <code>BoneAttachment3D</code> under the vendored KayKit mannequin) toggles <code>MeshInstance3D.visible</code> from an exported <code>attacking</code> flag in <code>_process</code> — the only attack-adjacent code in the repo.</li>
+<li>Level runtime scaffolding: <code>NavigationRegion3D</code> with a <code>NavigationMesh</code> spanning roughly <code>(-7.5, 0.5, -7.5)</code> to <code>(7.5, 0.5, 7)</code>, plus two <code>GridMap</code> nodes (<code>Levels/LevelTemplate.tscn</code>).</li>
+<li>Effect resources: five <code>VisualShader</code> files named <code>Dash</code>, <code>Fire</code>, <code>background_material</code>, <code>defeat_echo</code>, <code>spawn_point</code> (<code>Assets/Shaders/*.tres</code>) — the names suggest dash, fire, death and respawn effects; the names are the only evidence, no code references them.</li>
+</ul>
+<h2>Progression &amp; economy</h2>
+<p>The scan looked where save, inventory, currency, unlocks and XP data would live — top-level data/config dirs, scene resources, <code>project.godot</code> — across all 243 files in the tree. No save system, no currency, no unlock or leveling data of any kind exists.</p>
+<p><em>Not found in the codebase — genuinely absent.</em></p>
+<h2>Story &amp; world</h2>
+<p>There is world structure but no story content. The world is one template level: <code>Levels/LevelTemplate.tscn</code> assembles the player scene (<code>res://Player/player.tscn</code>), a <code>DirectionalLight3D</code> with <code>directional_shadow_max_distance = 48.0</code>, a <code>WorldEnvironment</code> with a two-stop blue-to-pale gradient sky and <code>glow_enabled = true</code>, and two GridMaps — <code>Floormap</code> at <code>cell_size = Vector3(4, 0.5, 4)</code> and <code>Wallmap</code> at <code>cell_size = Vector3(2, 4, 2)</code> — over MeshLibrary resources <code>Levels/Gridmap/floormap.tres</code> and <code>Levels/Gridmap/wall_map.tres</code>, whose tiles instance vendored KayKit primitives (<code>Levels/Gridmap/floormap.tscn</code>, <code>Levels/Gridmap/wall_map.tscn</code>). No dialogue files, text-content directories, or narrative assets exist anywhere in the tree.</p>
+<p>Is there any narrative intent for this world, or is it purely systems scaffolding for a course project?</p>
+<h2>Interface &amp; controls</h2>
+<p>Controls are defined; interface is absent. The input map declares four WASD movement actions, a left-click action, and <code>deadzone = 0.2</code> on every action (<code>project.godot</code>, <code>[input]</code>). There are no HUD, menu, pause, or settings scenes — the four first-party scenes are the player, the level template, and the two GridMap source scenes — and no UI code.</p>
+<p>No HUD, menus, or settings screens exist — are any planned?</p>
+<h2>Art style</h2>
+<p>The visible style is vendored low-poly kit plus a handful of first-party touches, and art direction itself is a human judgement the code does not record. Three vendored KayKit packs supply the models and animations: <code>Assets/KayKit_Assets/KayKit_GameDevTV_Free_Sample_Pack_1.0</code> (floor/wall primitives, used by the GridMap libraries), <code>KayKit_Character_Animations_1.0</code>, and <code>KayKit_GameDevTV_Enemies_Character_Pack_1.0</code> — enemies are art-stocked but nothing in code spawns them. First-party visuals are the app icon (<code>Assets/GDTV_icon.png</code>), five <code>VisualShader</code> resources (<code>Assets/Shaders/</code>), the gradient sky and <code>tonemap_mode = 2</code> environment (<code>Levels/LevelTemplate.tscn</code>), and editor folder colours declared per directory in <code>project.godot</code> (<code>[file_customization]</code>).</p>
+<p>What is the art direction beyond the vendored KayKit look?</p>
+<h2>Audio</h2>
+<p>Fourteen <code>.ogg</code> clips sit in <code>Assets/Audio/</code> and nothing in the code plays them — no <code>AudioStreamPlayer</code> node appears in any scene and no script references a stream. The clip names hint at intended actions: <code>weapon-swing</code>, <code>fire-slash</code>, <code>fire</code>, <code>fireball</code>, <code>fireball-hit</code>, <code>charge</code>, <code>dash</code>, <code>hit</code>, <code>metal-hit</code>, <code>reward</code>, <code>footstep-01</code> through <code>footstep-04</code> — names only; no code wires them to anything.</p>
+<p>How are these clips triggered — where is the (not-yet-written) audio playback layer meant to live?</p>
+<h2>Content inventory</h2>
+<p>Counts below were checked against the tree: 243 files total, of which 49 are first-party (outside <code>Assets/KayKit_Assets/</code>).</p>
+<ul>
+<li>Scenes (first-party): 4 — <code>Player/player.tscn</code>, <code>Levels/LevelTemplate.tscn</code>, <code>Levels/Gridmap/floormap.tscn</code>, <code>Levels/Gridmap/wall_map.tscn</code></li>
+<li>MeshLibrary resources: 2 — <code>Levels/Gridmap/floormap.tres</code>, <code>Levels/Gridmap/wall_map.tres</code></li>
+<li>VisualShader resources: 5 — <code>Assets/Shaders/Dash.tres</code>, <code>Assets/Shaders/Fire.tres</code>, <code>Assets/Shaders/background_material.tres</code>, <code>Assets/Shaders/defeat_echo.tres</code>, <code>Assets/Shaders/spawn_point.tres</code></li>
+<li>GDScript files: 3 — <code>StateMachine/State.gd</code>, <code>StateMachine/StateMachine.gd</code>, <code>Assets/KayKit_Assets/KayKit_Character_Animations_1.0/Mannequin Character/characters/weapon_bone.gd</code></li>
+<li>Audio clips: 14 — <code>Assets/Audio/*.ogg</code></li>
+<li>First-party textures: 1 — <code>Assets/GDTV_icon.png</code></li>
+<li>Vendored asset pack content (inventory only): 48 glTF/GLB models, 13 textures, 24 <code>.res</code> resources, 10 <code>.url</code> shortcut files under <code>Assets/KayKit_Assets/</code></li>
+<li>Config and entry files: <code>project.godot</code>, <code>icon.svg</code>, <code>README.md</code></li>
+<li>Content directories: <code>Assets/</code> (<code>Audio/</code>, <code>Shaders/</code>, <code>KayKit_Assets/</code>), <code>Levels/</code> (<code>Gridmap/</code>), <code>Player/</code>, <code>StateMachine/</code></li>
+</ul>
+<h2>Scope &amp; open questions</h2>
+<p>What the repo shows it is: a Godot 4.6 Forward Plus desktop 3D starter project with a generic state-machine framework, one template level, an input map, and unhooked art/audio/shader assets. What it shows it is not: no entry point (<code>project.godot</code> has no <code>run/main_scene</code>), no concrete game states, no economy, no story, no UI, no enemies in code. Every gap the scan found is collected here.</p>
+<ul>
+<li>Identity: who is the finished game meant for? GameDevTV course-starter context is inferred from asset branding only, never stated.</li>
+<li>Hook: what differentiates this from any other hack-n-slash? Only the repo's own name carries genre evidence.</li>
+<li>Design pillars: <em>Not found in the codebase — not derivable from code.</em></li>
+<li>Core loop: no <code>run/main_scene</code> is configured and no concrete <code>State</code> subclasses exist — which scene runs, and what are the states?</li>
+<li>Progression &amp; economy: <em>Not found in the codebase — genuinely absent.</em></li>
+<li>Story &amp; world: is there any narrative intent, or is the level purely systems scaffolding?</li>
+<li>Interface &amp; controls: no HUD, menus, or settings screens exist — are any planned?</li>
+<li>Art style: what is the art direction beyond the vendored KayKit look?</li>
+<li>Audio: how are the 14 clips triggered? No playback code exists.</li>
+</ul>
+<h2>Technical notes</h2>
+<p>Engine and build: Godot <code>4.6</code> with the <code>Forward Plus</code> renderer (<code>project.godot</code>, <code>config/features</code>), <code>Jolt Physics</code> for 3D, <code>d3d12</code> as the Windows rendering driver, and <code>config_version=5</code>. The project is readable text — three GDScript files and text scenes/resources — so this is not inventory-grade mode; no binary-format gaps were encountered.</p>
+<p>Repository structure map (first-party):</p>
+<ul>
+<li><code>Assets/</code> — <code>Audio/</code> (14 clips), <code>Shaders/</code> (5 VisualShaders), <code>KayKit_Assets/</code> (vendored packs, excluded from design claims)</li>
+<li><code>Levels/</code> — <code>LevelTemplate.tscn</code>, <code>Gridmap/</code> (two MeshLibrary pairs)</li>
+<li><code>Player/</code> — <code>player.tscn</code></li>
+<li><code>StateMachine/</code> — <code>State.gd</code>, <code>StateMachine.gd</code></li>
+<li>root — <code>project.godot</code>, <code>README.md</code>, <code>icon.svg</code></li>
+</ul>
+<p>Notes: <code>project.godot</code>'s <code>[file_customization]</code> folder colours declare a <code>res://Singletons/</code> directory that does not exist in the tree, suggesting a planned but uncreated directory. Version history was unavailable — this directory is not a git working tree, so no commit history could be consulted.</p>

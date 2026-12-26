@@ -1,0 +1,128 @@
+<h1>ActionCombat — Game Design Document</h1>
+<h2>Contents</h2>
+<ul>
+<li><a href="#identity">Identity</a></li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#hook">Hook</a></li>
+<li><a href="#design-pillars">Design pillars</a></li>
+<li><a href="#core-loop">Core loop</a></li>
+<li><a href="#gameplay-systems">Gameplay systems</a></li>
+<li><a href="#progression--economy">Progression &amp; economy</a></li>
+<li><a href="#story--world">Story &amp; world</a></li>
+<li><a href="#interface--controls">Interface &amp; controls</a></li>
+<li><a href="#art-style">Art style</a></li>
+<li><a href="#audio">Audio</a></li>
+<li><a href="#content-inventory">Content inventory</a></li>
+<li><a href="#scope--open-questions">Scope &amp; open questions</a></li>
+<li><a href="#technical-notes">Technical notes</a></li>
+</ul>
+<h2>Identity</h2>
+<p>ActionCombat is an Unreal Engine 5.6, Blueprint-only project that appears to be an early third-person action prototype derived from Epic's Third Person BP template. The readable configuration establishes a Windows/Linux desktop target and a renamed template origin; almost nothing about intended audience or positioning survives in the readable files.</p>
+<ul>
+<li>Title: <strong>ActionCombat</strong> (<code>ActionCombat.uproject</code>; <code>GameName=ActionCombat</code> in <code>Config/DefaultEngine.ini</code>).</li>
+<li>Engine: Unreal Engine 5.6 (<code>EngineAssociation</code> in <code>ActionCombat.uproject</code>), Blueprint-only — no <code>Source/</code> directory exists in the repository.</li>
+<li>Platforms: Windows (DX12, Shader Model 6) and Linux (Vulkan SM6), desktop hardware class (<code>Config/DefaultEngine.ini</code>).</li>
+<li>Origin: renamed from Epic's Third Person BP template — <code>ProjectName=Third Person BP Game Template</code> (<code>Config/DefaultGame.ini</code>) and <code>TP_ThirdPersonBP</code> → <code>ActionCombat</code> name redirects (<code>Config/DefaultEngine.ini</code>).</li>
+<li>Audience &amp; goals: <em>Not found in the codebase — not derivable from code.</em></li>
+</ul>
+<h2>Summary</h2>
+<p>The repository describes almost no game itself: the README is two lines stating the project name and engine. From manifests and configuration, the honest summary is a third-person character prototype on the UE5 template, with added input contexts, prototype-level interactables, and weapon-stance animation sets; the name "ActionCombat" plus rifle/pistol/hit-reaction animation folders suggest a combat direction, but that is inferred, not stated anywhere.</p>
+<ul>
+<li>References: third-person, action, template-derived, Blueprint-only (<code>ActionCombat.uproject</code>, <code>Config/DefaultGame.ini</code>, <code>Config/DefaultEngine.ini</code>).</li>
+</ul>
+<h2>Hook</h2>
+<p>Nothing in the repository states what makes this game different from the template it came from. The README carries no pitch, <code>docs/</code> does not exist, and the git history is a single commit ("Initial commit").</p>
+<p><em>Not found in the codebase — genuinely absent.</em></p>
+<h2>Design pillars</h2>
+<p>No design values, priorities, or intent statements appear in any readable file — the README, configs, and commit message carry none, and design commentary would live in Blueprint assets the scan cannot read as documents.</p>
+<p><em>Not found in the codebase — not derivable from code.</em></p>
+<h2>Core loop</h2>
+<p>The readable configuration fixes the frame of the loop — which map loads, which GameMode runs, which pawn the player controls — and the Blueprint strings show standard third-person locomotion plumbing. What the player is actually trying to achieve minute to minute (objectives, enemies, scoring, fail states) is not visible in any readable file; the candidate symbols live inside Blueprint binaries.</p>
+<ul>
+<li>Startup and default map: <code>Lvl_ThirdPerson</code> (<code>Config/DefaultEngine.ini</code>, <code>EditorStartupMap</code> / <code>GameDefaultMap</code>).</li>
+<li>Game mode: <code>BP_ThirdPersonGameMode</code>, set as <code>GlobalDefaultGameMode</code> (<code>Config/DefaultEngine.ini</code>; asset at <code>Content/ThirdPerson/Blueprints/BP_ThirdPersonGameMode.uasset</code>).</li>
+<li>Player pawn: <code>BP_ThirdPersonCharacter</code> wires <code>AddMovementInput</code>, <code>AddControllerPitchInput</code>, <code>AddControllerYawInput</code> (from binary asset strings) at <code>Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset</code>.</li>
+<li>What is the moment-to-moment objective of a session — enemies to defeat, a space to traverse, or something else? Nothing readable answers this.</li>
+</ul>
+<h2>Gameplay systems</h2>
+<p>The system surface that survives in readable form is input plus prototype interactables: Enhanced Input with two mapping contexts and four actions, a player controller that installs a mapping context, three level-prototyping interactable Blueprints, and a weapon-stance animation set whose folder names (Rifle, Pistol, HitReact, Attack, Death) imply combat mechanics whose rules live only in binary assets.</p>
+<ul>
+<li>Enhanced Input installed as the player input class: <code>DefaultPlayerInputClass=/Script/EnhancedInput.EnhancedPlayerInput</code> (<code>Config/DefaultInput.ini</code>).</li>
+<li>Input actions: <code>IA_Move</code> (Axis2D), <code>IA_Jump</code> (Boolean, pressed/released triggers), <code>IA_Look</code>, <code>IA_MouseLook</code> under <code>Content/Input/Actions/</code> (value types from binary asset strings).</li>
+<li>Mapping contexts: <code>IMC_Default</code> binds SpaceBar and <code>Gamepad_FaceButton_Bottom</code> among others (from binary asset strings) at <code>Content/Input/IMC_Default.uasset</code>; <code>IMC_MouseLook</code> at <code>Content/Input/IMC_MouseLook.uasset</code>.</li>
+<li>Player controller: <code>BP_ThirdPersonPlayerController</code> calls <code>AddMappingContext</code> and <code>AddToPlayerScreen</code> (from binary asset strings) at <code>Content/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController.uasset</code>.</li>
+<li>Level interactables: <code>BP_DoorFrame</code> (<code>Content/LevelPrototyping/Interactable/Door/BP_DoorFrame.uasset</code>), <code>BP_JumpPad</code> with Niagara effect <code>NS_JumpPad</code> (<code>Content/LevelPrototyping/Interactable/JumpPad/</code>), <code>BP_WobbleTarget</code> with physics-constraint strings <code>AngularDrive</code>, <code>AngularDamping</code>, <code>bEnablePositionDrive</code> (from binary asset strings) at <code>Content/LevelPrototyping/Interactable/Target/BP_WobbleTarget.uasset</code>.</li>
+<li>Animation sets for Rifle, Pistol, Unarmed, and Death stances — including <code>Attack</code> and <code>HitReact</code> folders (from binary asset strings) — under <code>Content/Characters/Mannequins/Anims/</code>.</li>
+<li>The <code>GameplayStateTree</code> plugin is enabled (<code>ActionCombat.uproject</code>), suggesting state-tree-driven character or enemy logic, though no readable file confirms what it drives.</li>
+<li>What are the actual combat rules — damage, health, hit resolution, enemy behavior? They are readable only inside Blueprint binaries the scan cannot open as documents.</li>
+</ul>
+<h2>Progression &amp; economy</h2>
+<p>There is no readable progression or economy of any kind: no save-game assets, no currency, XP, unlock, or level-progress files, and no economy settings in configuration. In a Blueprint-only repository any progression logic, if it exists at all, would live inside binary Blueprints — the section's content is owned entirely by binaries the scan cannot read.</p>
+<p><em>Not found in the codebase — engine-format unreadable.</em></p>
+<h2>Story &amp; world</h2>
+<p>The world as readable is one level plus prototype geometry: a single map, external-actor partitions for it, and level-prototyping asset folders (Door, JumpPad, Target). No dialogue, narrative, or text-content assets exist anywhere in the tree — the repository carries no readable story content beyond the level's structure.</p>
+<ul>
+<li>One map: <code>Content/ThirdPerson/Lvl_ThirdPerson.umap</code> (sole <code>.umap</code> in the repository).</li>
+<li>Level interactable kits: <code>Content/LevelPrototyping/Interactable/</code> (Door, JumpPad, Target).</li>
+<li>Prototype blockout meshes and grid materials: <code>Content/LevelPrototyping/Meshes/</code>, <code>Content/LevelPrototyping/Materials/</code>.</li>
+<li>Is there any intended narrative or setting at all? No dialogue, story, or text-named asset exists in <code>Content/</code>.</li>
+</ul>
+<h2>Interface &amp; controls</h2>
+<p>Input and control configuration is the most readable system in the repository: axis/dead-zone/sensitivity tables, mouse capture behavior, and an Enhanced Input setup with keyboard, gamepad, and dormant touch UI assets. No menus, HUD widgets, or settings screens appear anywhere in the asset tree.</p>
+<ul>
+<li>Axis and sensitivity configuration, including mouse sensitivity <code>0.07</code> and gamepad dead zone <code>0.25</code> (<code>Config/DefaultInput.ini</code>).</li>
+<li>Mouse capture: <code>DefaultViewportMouseCaptureMode=CapturePermanently_IncludingInitialMouseDown</code>, <code>DefaultViewportMouseLockMode=LockOnCapture</code> (<code>Config/DefaultInput.ini</code>).</li>
+<li>Touch UI assets present but inactive: <code>UI_TouchSimple</code>, <code>UI_Thumbstick</code>, <code>BPI_TouchInterface</code> under <code>Content/Input/Touch/</code>; <code>DefaultTouchInterface=None</code> and <code>bAlwaysShowTouchInterface=False</code> (<code>Config/DefaultInput.ini</code>).</li>
+<li>Player controller adds the mapping context and touch UI to the screen (<code>Content/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController.uasset</code>, from binary asset strings).</li>
+<li>Are there any menus, HUD, pause, or settings screens? No menu-, HUD-, settings-, or widget-named asset exists in <code>Content/</code>.</li>
+</ul>
+<h2>Art style</h2>
+<p>What is visible reads as graybox/prototype: checkerboard grid textures and flat/grid prototype materials, default UE mannequin meshes with Manny/Quinn textures, and FBX blockout primitives. Art direction beyond "UE5 third-person template prototype" is a human judgement and is not stated anywhere in the repo — it should not be inferred further from file names.</p>
+<ul>
+<li>Prototype grid materials: <code>M_PrototypeGrid</code>, <code>MI_PrototypeGrid_Gray</code>, <code>M_FlatCol</code> under <code>Content/LevelPrototyping/Materials/</code>.</li>
+<li>Checker texture: <code>Content/LevelPrototyping/Textures/T_GridChecker_A.uasset</code>.</li>
+<li>Default mannequin presentation: <code>Content/Characters/Mannequins/</code> (Meshes, Materials, Textures, Rigs, Anims).</li>
+<li>Is the prototype-grid look a placeholder or the intended visual style? The code does not say.</li>
+</ul>
+<h2>Audio</h2>
+<p>The repository contains no audio at all — zero <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>, or audio-named assets anywhere under <code>Content/</code>, and no audio playback code (Blueprint-only). Configuration carries only engine-default audio settings (48 kHz sample rate, no spatialization/reverb/occlusion plugins configured in <code>Config/DefaultEngine.ini</code>).</p>
+<p><em>Not found in the codebase — genuinely absent.</em></p>
+<h2>Content inventory</h2>
+<p>The repository is small and asset-dominated: 252 files outside <code>.git</code>, more than 90 percent of them Unreal binary assets (234 <code>.uasset</code>), all hanging off a single level's content tree. Every count below was verified against the tree before writing.</p>
+<ul>
+<li>Total repository files (excluding <code>.git</code>): <strong>252</strong> — 234 <code>.uasset</code>, 10 <code>.fbx</code>, 5 <code>.ini</code>, 1 <code>.uproject</code>, 1 <code>.umap</code>, 1 <code>.md</code>.</li>
+<li>Top-level content directories: <code>Content/Characters/</code>, <code>Content/Input/</code>, <code>Content/LevelPrototyping/</code>, <code>Content/ThirdPerson/</code>, <code>Content/__ExternalActors__/</code>, <code>Content/__ExternalObjects__/</code>.</li>
+<li>Levels/maps: <strong>1</strong> — <code>Content/ThirdPerson/Lvl_ThirdPerson.umap</code> (plus <strong>67</strong> external-actor/object partition assets under <code>Content/__ExternalActors__/</code> and <code>Content/__ExternalObjects__/</code>).</li>
+<li>Blueprints (<code>BP_*</code>): <strong>6</strong> — 3 gameplay (<code>Content/ThirdPerson/Blueprints/</code>: GameMode, Character, PlayerController) and 3 interactables (<code>Content/LevelPrototyping/Interactable/</code>: Door, JumpPad, WobbleTarget).</li>
+<li>Input assets: <strong>9</strong> — 4 actions (<code>Content/Input/Actions/</code>), 2 mapping contexts (<code>Content/Input/IMC_Default.uasset</code>, <code>Content/Input/IMC_MouseLook.uasset</code>), 3 touch assets (<code>Content/Input/Touch/</code>).</li>
+<li>Animation assets: <strong>102</strong> across 4 stance sets — Rifle, Unarmed, Pistol, Death under <code>Content/Characters/Mannequins/Anims/</code>.</li>
+<li>Material assets in <code>*Materials*</code> directories: <strong>15</strong> (e.g. <code>Content/LevelPrototyping/Materials/M_PrototypeGrid.uasset</code>); textured by <strong>15</strong> texture assets in <code>*Textures*</code> directories (e.g. <code>Content/LevelPrototyping/Textures/T_GridChecker_A.uasset</code>).</li>
+<li>Meshes: <strong>13</strong> <code>.uasset</code> in <code>*Meshes*</code> directories plus <strong>10</strong> FBX sources (e.g. <code>Content/LevelPrototyping/Interactable/Door/Assets/Meshes/SM_Door.fbx</code>).</li>
+<li>Skeleton rigs: <strong>4</strong> under <code>Content/Characters/Mannequins/Rigs/</code>.</li>
+<li>Configuration files: <strong>5</strong> <code>.ini</code> under <code>Config/</code>.</li>
+<li>Audio assets: <strong>0</strong>. Docs files: <strong>1</strong> (<code>README.md</code>, two lines).</li>
+</ul>
+<h2>Scope &amp; open questions</h2>
+<p>What this repository is: an Unreal Engine 5.6 Blueprint-only desktop (Windows/Linux) third-person prototype renamed from Epic's Third Person BP template, with one level, Enhanced Input, three prototype interactables, weapon-stance animations, and a single-commit history. What it is not, visibly: there is no C++ source, no docs, no audio, no menus, and no readable design documentation — the intended design lives either in human heads or inside binary Blueprint assets.</p>
+<p>Every gap found during the scan, with its cause:</p>
+<ul>
+<li>Identity: audience and goals are not derivable from code — not derivable from code.</li>
+<li>Hook: no differentiator stated in README, docs, or history — genuinely absent.</li>
+<li>Design pillars: no stated design values in any readable file; intent is human knowledge — not derivable from code.</li>
+<li>Core loop: what is the session objective beyond locomotion? (prose question — unreadable Blueprint logic)</li>
+<li>Gameplay systems: what are the combat rules — damage, health, hit resolution, enemy behavior? (prose question — Blueprint binaries only)</li>
+<li>Progression &amp; economy: any progression logic would live only in unreadable Blueprint assets — engine-format unreadable.</li>
+<li>Story &amp; world: is there any intended narrative? No dialogue/story asset exists in the tree. (prose question)</li>
+<li>Interface &amp; controls: are there menus, HUD, or settings screens? No such asset exists in the tree. (prose question)</li>
+<li>Art style: is the prototype-grid look a placeholder or the intended style? Human judgement. (prose question)</li>
+<li>Audio: no audio file or audio-named asset exists anywhere in the repository — genuinely absent.</li>
+</ul>
+<h2>Technical notes</h2>
+<p>Build and scan metadata: the project runs on Unreal Engine 5.6 from a single <code>.uproject</code> plus five <code>Config/*.ini</code> files with no C++ module, and the scan was run in inventory-grade mode against a one-commit repository, well inside budget.</p>
+<ul>
+<li>Engine: Unreal Engine 5.6 (<code>EngineAssociation</code> in <code>ActionCombat.uproject</code>); built from the <code>.uproject</code> plus <code>Config/*.ini</code> — no <code>Source/</code> directory, no C++ (Blueprint-only).</li>
+<li>Enabled plugins: <code>ModelingToolsEditorMode</code> (editor-only) and <code>GameplayStateTree</code> (<code>ActionCombat.uproject</code>).</li>
+<li>Repo structure map: <code>README.md</code>, <code>ActionCombat.uproject</code>, <code>.gitignore</code>, <code>Config/</code> (5 ini), <code>Content/</code> (245 files: Characters, Input, LevelPrototyping, ThirdPerson, <code>__ExternalActors__</code>, <code>__ExternalObjects__</code>).</li>
+<li><strong>Inventory-grade mode:</strong> every gameplay asset is a binary Unreal format; the scan read configs, manifests, README, file names, and a bounded sweep of <strong>10</strong> binary files via <code>strings</code> (cap is 10, reached exactly) — bullets drawn from those samples are tagged <em>(from binary asset strings)</em>.</li>
+<li>Targeted read used <strong>8</strong> text files (README, <code>.uproject</code>, <code>.gitignore</code>, 5 <code>.ini</code>) — well under the ≈30-file cap; no section was budget-starved. Git history (single commit) was adjacent free evidence.</li>
+</ul>

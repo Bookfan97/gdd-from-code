@@ -2,7 +2,7 @@
 
 Generate a Game Design Document from your game codebase. gdd-from-code is a skill for AI coding agents that scans an existing game repo and drafts a full, structured GDD you can keep editing on [gamedesigndoc.online](https://gamedesigndoc.online) — no blank page.
 
-**How it works:** detect engine → read the repo's structure (README, manifests, config, layout) → targeted read of game code (capped at ~30 files) → fill a 13-section GDD skeleton → write `gdd.md` + `gdd.html` locally → optionally post to gamedesigndoc.online.
+**How it works:** detect engine → read the repo's structure (README, manifests, config, layout) → targeted read of game code (coverage-first, capped at ~30 files) → fill a 14-section GDD skeleton → write `gdd.md` + `gdd.html` locally → in an interactive session, walk you through every gap it couldn't read from code → optionally post to gamedesigndoc.online.
 
 ## Install
 
@@ -37,7 +37,7 @@ The skill scans (structure-first, budget-capped), then writes two files next to 
 
 ## What you get
 
-A 13-section GDD in reading order: Identity, Summary, Hook, Design pillars, Core loop, Gameplay systems, Progression & economy, Story & world, Interface & controls, Art style, Audio, Content inventory, Technical notes. The scan fills what the code actually shows; everything else gets a clearly marked `_Not found in the codebase — needs a decision._` line so you know exactly where to start thinking.
+A 14-section GDD in reading order: Identity, Summary, Hook, Design pillars, Core loop, Gameplay systems, Progression & economy, Story & world, Interface & controls, Art style, Audio, Content inventory, Scope & open questions, Technical notes — with a linked table of contents and a summary paragraph opening every section. The scan fills what the code actually shows; everything else gets a typed marker naming *why* it's missing (e.g. `_Not found in the codebase — not derivable from code._`), and every gap is collected in Scope & open questions so you know exactly where to start thinking. Run it interactively and the skill will prompt you through those gaps one question at a time — answer or skip, skipped gaps keep their marker.
 
 Not a game repo? The skill says so and writes nothing.
 

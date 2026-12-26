@@ -1,0 +1,13 @@
+name: gdd-checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  structural:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Structural checks on roster fixtures
+        run: node scripts/check-gdd.mjs fixtures/*/gdd.md
