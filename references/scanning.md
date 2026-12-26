@@ -2,6 +2,8 @@
 
 ## Stage 1 — engine detection and the game-signal gate
 
+**One signal definition, used twice** — the same list decides *what engine this is* (below) and *whether this is a game at all* (the gate). There is no second, stricter copy: stage 1 and the gate read this section and agree.
+
 Detect the engine from manifests and layout:
 
 | Engine | Signal |
@@ -9,16 +11,19 @@ Detect the engine from manifests and layout:
 | Godot | `project.godot` |
 | Unity | `Assets/` + `ProjectSettings/` (and `.csproj`/`.sln` present) |
 | Unreal | `*.uproject` |
-| Web game | `package.json` **and** game keywords in it or the README |
+| Web game | `package.json` whose manifest **or** README carries gameplay keywords (class D below) |
 | Plain / unknown | none of the above — treat as generic |
 
-**Then apply the game-signal gate.** Proceed only if at least one holds:
+**The game-signal gate.** Proceed only if at least one *structural* class holds, or if keyword evidence co-occurs with structure:
 
-- an engine manifest was found (Godot/Unity/Unreal), **or**
-- game-project file types exist anywhere in the repo: `.unity`, `.prefab`, `.tscn`, `.uproject` (scene/asset files of an actual game), **or**
-- **gameplay-mechanics** keywords appear in the README — player, enemy, gameplay, physics, wave, score, health, loot, boss, dungeon, roguelike, platformer — **or** the package manifest depends on a game framework — phaser, pixi, playcanvas, babylon, kaboom, godot (dependency *names* are not gameplay evidence: a job-queue package called "pg-boss" once passed a naive keyword scan).
+- **Class A — engine manifest:** Godot / Unity / Unreal manifest found, **or**
+- **Class B — game-project file types anywhere in the repo:** `.unity`, `.prefab`, `.tscn`, `.uproject`, `game.project`, `.love`, `.p8`, **or**
+- **Class C — the package manifest depends on a game framework:** phaser, pixi, playcanvas, babylon, kaboom, godot (dependency *names* are not gameplay evidence: a job-queue package called "pg-boss" once passed a naive keyword scan), **or**
+- **Class D — gameplay keywords co-occurring with structure:** gameplay-mechanics keywords — player, enemy, gameplay, physics, wave, score, health, loot, boss, dungeon, roguelike, platformer — appear in the README **or the package manifest's description/keywords fields** (one rule, both places, always), **and** the repo also shows class B or C evidence **or** game-asset evidence (dedicated asset directories holding audio or sprite/tile files beyond logos and screenshots).
 
-Bare "game" or "game design" does **not** qualify on its own: that phrase is equally at home in tools *about* games (this rule exists because hostile runs against a game-design-document editor passed the gate — smoke run, DIM #6194).
+Classes A, B, C pass on their own: they are structure, not prose. Class D alone never passes — README prose about games is the evidence class that let a game-design-document *editor* through (smoke run, DIM #6194) and let a monitoring tool's "score and health of your services" prose qualify. Bare "game" or "game design" never qualifies, with or without structure.
+
+**Accepted limitation:** a plain text-only game whose README uses none of the class D words and ships no assets still aborts. That false-abort is accepted — a false pass produces a GDD whose every section is fiction.
 
 No signal → **abort**: one friendly paragraph saying this skill is for game codebases and no game signals were found. Write no files. Do not apologise repeatedly, do not emit empty sections.
 
@@ -26,25 +31,29 @@ Detection is **light**: it decides which directories stage 3 reads. No per-engin
 
 ## Stage 2 — structure pass (listing only)
 
-Read: `README` (and `docs/` if present), manifests (`package.json`, `project.godot`, `*.csproj`, `*.uproject`, `Cargo.toml`, `pyproject.toml`, …), build/config files, declared entry points, and the directory layout (two levels deep). **Listing only** — no depth cap, but no source-file bodies except entry points and anything a manifest explicitly declares.
+Read: `README` (and `docs/` if present), manifests (`package.json`, `project.godot`, `*.csproj`, `*.uproject`, `Cargo.toml`, `pyproject.toml`, …), build/config files, declared entry points, and the directory layout — **list directories recursively with no listing cap**; the only depth rule is per-file: file bodies are never followed (imports/requires are not chased) except entry points and anything a manifest explicitly declares, and those count against stage 3's budget. **Listing only.**
 
-This stage produces the raw material for Identity, Summary, Technical notes, and the directory hints stage 3 uses.
+This stage produces the raw material for Identity, Summary, Technical notes, and the directory hints stage 3 uses. It also detects the **inventory-grade condition** (next section) before stage 3 runs.
+
+**Inventory-grade condition — engine manifest present, zero readable game code** (every gameplay file is a binary the scan skips, e.g. Blueprint-only Unreal): do **not** abort and do **not** pretend. Run stage 3 against what *is* readable — configs, manifests, file trees, asset names — and emit the document in inventory-grade mode: every design-bearing section that cannot be filled gets the `engine-format unreadable` marker (see `references/skeleton.md`), and the Content inventory carries the file tree honestly. The structure pass already found the design lives in binaries; say so where the reader will look.
 
 ## Stage 3 — targeted read (soft cap ≈30 files)
 
-Prioritise, in order:
+**Coverage-first ordering.** Budget is spent in two passes so no section is starved by position:
 
-1. Entry points and the main game/update loop (Core loop).
-2. Systems and mechanics code — components, ECS systems, gameplay modules (Gameplay systems).
-3. Save/economy/inventory/level data (Progression & economy).
-4. Story/dialogue/world content (Story & world).
-5. Input/UI bindings and screens (Interface & controls).
-6. Asset and content directories — enough to count and classify, not to exhaust (Art style, Audio, Content inventory).
+- **Pass A — one read per section.** Every one of the 14 skeleton sections gets its single best target read first: entry points/main loop (Core loop), systems code (Gameplay systems), save/economy data (Progression & economy), story/dialogue content (Story & world), input/UI bindings (Interface & controls), asset dirs counted+sampled (Art style, Audio, Content inventory), docs passages (Hook, Design pillars), build/config (Identity, Summary, Scope & open questions, Technical notes).
+- **Pass B — value-ordered second reads.** Only after every section has evidence (or a known gap) does the budget buy second reads, deepest-value first: more systems code, more economy/story/UI files.
 
-**Soft cap: ≈30 files opened.** When the cap is hit, stop, remember what was skipped, and record one line in Technical notes: which areas went unread because of the budget. The truncation note is part of the output, not a failure.
+Priority is therefore *coverage before depth*: on any repo bigger than the cap, story and UI get their first read before mechanics get their fifth.
 
-Skip always: `node_modules/`, `Library/`, `.git/`, build outputs, binaries, vendored deps, lockfiles, minified bundles, asset binaries you can't read as text.
+**Soft cap: ≈30 files opened** across both passes. When the cap is hit, stop and record the starvation per section: each section that didn't get its first (or second) read gets the `scan budget starved` marker **in that section**, and Technical notes keeps one global line. The disclosure lives next to the gap it caused, not three sections away.
+
+**Bounded binary extraction.** Binary asset files (e.g. `.uasset`) are not read as documents, but up to **10 of them** may be sampled with a `strings`-style sweep: readable asset names and property labels are weak evidence — usable as bullets (each tagged `(from binary asset strings)`) and to inform the inventory, never as the sole basis for a design claim. Vendor packs excluded. This is what turns Blueprint-only repos from blind to thin-but-honest.
+
+Skip always: `node_modules/`, `Library/`, `.git/`, build outputs, binaries outside the bounded sweep, vendored deps, lockfiles, minified bundles.
+
+Adjacent free evidence: when docs are thin, `git log --oneline -20` costs no budget and often carries design intent ("add boss phase 2") — structure-pass material for Hook and Design pillars.
 
 ## Cost posture
 
-The budget is the promise: structure pass is listing-only with no cap; targeted read is ≤≈30 files; nothing here loops over the whole tree reading bodies. If a repo is enormous, the cap makes the run the same size as on a small one.
+The budget is the promise: structure pass is listing-only; targeted read is ≤≈30 files (plus ≤10 binary string-samples, which are single commands each); nothing here loops over the whole tree reading bodies. If a repo is enormous, the cap makes the run the same size as on a small one.
