@@ -1,6 +1,6 @@
 # Delivery: local files, optional MCP post, paste recipe
 
-Files are always success. Stage 5 writes `gdd.md` + `gdd.html` to the repo root **regardless of what stage 7 does** (and the stage-6 wizard, when it runs, rewrites them in place first). Delivery problems print a hint and exit successfully — never fail a run whose document already exists.
+Files are always success. Stage 5 writes `gdd.md` + `gdd.html` to the repo root **regardless of what stage 7 does** (and the stage-6 wizard, when it runs, rewrites them in place first). **Post what is on disk after the wizard has run — never a pre-wizard copy**; stage 7b sends `gdd.html` exactly as it stands. Delivery problems print a hint and exit successfully — never fail a run whose document already exists.
 
 ## Stage 7a — no `GDD_API_KEY` (the default)
 

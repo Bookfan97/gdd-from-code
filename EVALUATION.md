@@ -10,7 +10,7 @@
 |---|---|---|
 | Spillways (Unity, docs-rich) | `research/smoke-run:gdd.md` (root) | happy path; DIM #6194 criteria |
 | GDTV-Roguelike (Godot, docs-poor) | `research/smoke-run:godot-roguelite/gdd.md` | typed-marker behavior on a near-empty repo |
-| UE5_ActionCombat (binary) | `research/baseline-run/research/baseline-run/gdd.md` | inventory-grade mode, `engine-format unreadable` markers |
+| UE5_ActionCombat (binary) | `research/baseline-run/gdd.md` | inventory-grade mode, `engine-format unreadable` markers |
 | Hostile case | gate adversarial inputs (see audit findings) | must abort with no files written |
 
 Add a fifth case only when a new failure class appears.
@@ -22,8 +22,8 @@ Score each axis **pass / fail** against its threshold. A document passes overall
 | # | Axis | Threshold (pass requires) |
 |---|---|---|
 | 1 | Scannability | TOC with working anchor links, **and** every section opens with a one-paragraph high-level summary before its detail (SPEC §1). |
-| 2 | Code-grounded specificity | Every design-bearing section's claims cite a file, symbol, or config path; tuning values are quoted with their source (e.g. `×(1 + level/3)` from `WeaponStatsCalculator`). Inventory-grade mode: ≥90% of listed items carry a path. |
-| 3 | Calibrated confidence | Every inference is hedged or marked as inference ("suggesting…", "likely…"). Nothing the code did not say is stated flatly. |
+| 2 | Code-grounded specificity | Every design-bearing section's claims cite a file, symbol, or config path — **`docs/*.md` citations count as grounded evidence** (a repo's own design docs are files with locations); tuning values are quoted with their source (e.g. `×(1 + level/3)` from `WeaponStatsCalculator`). Inventory-grade mode: ≥90% of listed items carry a path. |
+| 3 | Calibrated confidence | Every inference is hedged or marked as inference ("suggesting…", "likely…"). Nothing the code did not say is stated flatly. **Element-level confidence is carried by these mechanisms** — provenance tags like `(from binary asset strings)` and the hedge wording — so no separate per-element score notation is emitted or required. |
 | 4 | Explicit missing-rationale | Every **whole-section** gap carries exactly one typed marker naming its cause — `not derivable from code` / `scan budget starved` / `genuinely absent` / `engine-format unreadable` — and every **partial** gap appears as one short prose question (skeleton.md governs marker-vs-question). Every marker *and* every prose question appears in the **Scope & open questions** aggregation with a truthful cause. Truncation/starvation notes sit next to the section they affect. |
 | 5 | Coverage-vs-floor | All 14 sections present; each holds content **or** a typed marker — never a silent omission. Size is a soft band: target ~5–15 pages but **never fail a document for being short and honest** (inventory-grade/skeleton repos land near 4–5); fail only for padding (low-value enumeration to reach the floor) or exceeding 15. Gameplay systems is the largest section — unless the Scope aggregation legitimately outnumbers it on a tiny repo; judge by whether the *content* sections were padded, not by raw word counts. Story proportional to actual narrative content. |
 
