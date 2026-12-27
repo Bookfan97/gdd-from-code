@@ -1,0 +1,40 @@
+<h1>GDTV-Roguelike — Game Design Document</h1>
+<h2>Identity</h2>
+<p>GDTV-Roguelike — working name only. A Godot 4.6 project (Forward Plus renderer, Jolt Physics, D3D12 on Windows) organised around a generic state machine, a player scene, and gridmap levels. The name says roguelike; nothing in the repository yet states genre beyond that. Platform: desktop (Windows rendering path configured).</p>
+<h2>Summary</h2>
+<p>This is a starting skeleton, not a game: three GDScript files (a reusable <code>StateMachine</code>/<code>State</code> pair and a one-line weapon-bone visibility toggle), a player scene, a level template with gridmap floor and walls, and KayKit mannequin animation assets. The README is an untouched GitLab template. What the project intends to become is not yet written down anywhere in the repo.</p>
+<h2>Hook</h2>
+<p><em>Not found in the codebase — needs a decision.</em></p>
+<h2>Design pillars</h2>
+<p><em>Not found in the codebase — needs a decision.</em></p>
+<h2>Core loop</h2>
+<p>No game loop exists yet — only scaffolding that implies one will: a state machine waiting for an initial state (<code>StateMachine/StateMachine.gd</code>, <code>StateMachine/State.gd</code>) and a player scene with movement input already bound. What does a single run consist of, and what ends it?</p>
+<h2>Gameplay systems</h2>
+<ul>
+<li>Generic state machine — states enter/exit/transition via a <code>finished</code> signal, fed unhandled input and physics ticks (<code>StateMachine/StateMachine.gd</code>, <code>StateMachine/State.gd</code>)</li>
+<li>Player movement input — WASD (<code>move_forward/back/left/right</code>) plus left-click (<code>click</code>) defined as project input actions with 0.2 deadzone (<code>project.godot</code> <code>[input]</code>)</li>
+<li>Player scene exists with attached scenes but no gameplay scripts beyond the shared state machine (<code>Player/player.tscn</code>)</li>
+<li>Weapon attachment toggle — a <code>BoneAttachment3D</code> script showing/hiding a mesh on an <code>attacking</code> flag; a stub, no combat rules (<code>Assets/KayKit_Assets/…/weapon_bone.gd</code>)</li>
+</ul>
+<p>No combat, enemy, economy, inventory, save, or progression code was found — the systems above are pattern-level, not game rules. Which of these becomes a real system first?</p>
+<h2>Progression &amp; economy</h2>
+<p><em>Not found in the codebase — needs a decision.</em></p>
+<h2>Story &amp; world</h2>
+<p><em>Not found in the codebase — needs a decision.</em> The level layout exists as geometry only (<code>Levels/LevelTemplate.tscn</code>, <code>Levels/Gridmap/floormap.tscn</code>, <code>Levels/Gridmap/wall_map.tscn</code>); no narrative or setting assets.</p>
+<h2>Interface &amp; controls</h2>
+<p>Keyboard + mouse only, defined as project input actions: WASD movement and left-click, deadzone 0.2 (<code>project.godot</code> <code>[input]</code>). No UI scenes, menus, HUD, or settings screens found.</p>
+<h2>Art style</h2>
+<p>Prototype-stage: KayKit mannequin character with animation pack (<code>Assets/KayKit_Assets/KayKit_Character_Animations_1.0/</code>), 14 PNG textures, gridmap level geometry, engine icon. Folder colour coding (red assets, orange levels, yellow player, teal state machine) suggests an organised but early project. No palette, material theme, or style statement exists.</p>
+<h2>Audio</h2>
+<p>14 audio files ship with the assets (KayKit animation pack and project files); no audio playback code (<code>AudioStreamPlayer</code>, autoplay, sound managers) was found. No music or sound-design direction exists.</p>
+<h2>Content inventory</h2>
+<ul>
+<li>Scripts: 3 GDScript files total — <code>StateMachine/StateMachine.gd</code>, <code>StateMachine/State.gd</code>, <code>Assets/KayKit_Assets/…/weapon_bone.gd</code></li>
+<li>Scenes: 5 — <code>Player/player.tscn</code>, <code>Levels/LevelTemplate.tscn</code>, <code>Levels/Gridmap/floormap.tscn</code>, <code>Levels/Gridmap/wall_map.tscn</code>, KayKit mannequin scene</li>
+<li>Audio: 14 files; Textures: 14 PNGs; Data files: none (no <code>.tres</code>, <code>.json</code>, or <code>.cfg</code> besides the engine config)</li>
+<li>Input actions: 5 (<code>move_forward</code>, <code>move_back</code>, <code>move_left</code>, <code>move_right</code>, <code>click</code>)</li>
+<li>Directories: <code>Assets/</code>, <code>Levels/</code>, <code>Player/</code>, <code>StateMachine/</code> — <code>project.godot</code> folder colours also reference a <code>Singletons/</code> folder that does not exist yet</li>
+<li>Third-party: KayKit Character Animations 1.0 pack</li>
+</ul>
+<h2>Technical notes</h2>
+<p>Godot 4.6 (config features: "4.6", "Forward Plus"), Jolt Physics 3D, D3D12 rendering driver on Windows, config_version 5. Architecture: generic state-machine pattern (<code>class_name StateMachine</code>/<code>State</code>), scene-per-feature layout, project-level input map rather than per-node handling. README is the default GitLab template — no design docs, glossary, or planning material exists in this repository. Reading budget: structure pass plus all 3 GDScript files (3 of a ≈30-file cap) — no truncation; KayKit asset-pack internals were counted, not read.</p>
