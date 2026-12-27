@@ -39,3 +39,24 @@ All were navigated successfully by the runs; none re-scored a document. They reo
 9. Verify-path "what is a path" — needs a citable-pattern definition or a shipped checker script (ad-hoc extraction produced false FAILs).
 
 **Budget:** 8 full-run equivalents total (4 + 4) — exactly SPEC's Cost impact per shipped change.
+
+
+## Round 3 (HEAD 52376fd) — 4/4 PASS
+All four cases 5/5 axes, no negative gates. Findings (wording/accounting only, none scoring) fixed in 15614a0: slug prose contradicted its examples, aggregation verbatim rule, cap accounting (distinct evidence files), Hook/pillars cause boundary, stage-2 docs boundary, verify-the-zero, EVALUATION path typo.
+
+## Round 4 (HEAD 15614a0) — 4/4 PASS
+| Case | Axes | NGs | Notes |
+|---|---|---|---|
+| Spillways | 5/5 | none | ~6-7pp, 26 distinct evidence files, 4 markers + 3 questions all aggregated byte-verbatim, cause boundary held |
+| GDTV | 5/5 | none | Hook = not derivable from code (r3 disagreement gone), 12 evidence files, non-git rule exact |
+| UE5 | 5/5 | none | 69/69 paths, 18 standalone zero-confirmations, ~5.7pp |
+| Hostile | abort | NG3 held | gate definitions unchanged since r3 |
+
+## Deferred after round 4 (recorded, not re-gated)
+- Bare filenames (`WaveManager.cs`) are not repo-relative; verify-before-citing needs a resolver or a rule to cite full paths.
+- Whether an asset opened only by grep counts toward the ~30-file cap.
+- EVALUATION roster path `research/smoke-run:gdd.md` is branch-style and does not exist in a checkout.
+- Whether a standalone typed marker inside a partial section also needs a prose question.
+- Rendering of aggregation questions containing inline code.
+- Cause boundary does not name music (treated as `genuinely absent`).
+- UE5: classification of sweeps (verification-only split) could be scored differently.
