@@ -1,0 +1,74 @@
+<h1>ActionCombat</h1>
+<h2>Identity</h2>
+<p>ActionCombat is an Unreal Engine 5 project (<code>ActionCombat.uproject</code>, EngineAssociation 5.6). The README's pitch is one line: "Developed with Unreal Engine 5". The project identifies itself as <code>Third Person BP Game Template</code> in <code>Config/DefaultGame.ini</code>, and the layout matches the UE5 Third Person Blueprint template. Genre is not stated anywhere — inferred only from the repo name and template as a third-person action game. Target hardware is Desktop with DX12 (<code>Config/DefaultEngine.ini</code>).</p>
+<h2>Summary</h2>
+<p>The README describes no game beyond "Developed with Unreal Engine 5". Synthesized from the repo: a third-person action-combat prototype built on the UE5 Third Person Blueprint template, with one playable level, Enhanced Input actions, touch-screen controls, and a small set of prototype interactables (door, jump pad, target).</p>
+<h2>Hook</h2>
+<p><em>Not found in the codebase — needs a decision.</em></p>
+<h2>Design pillars</h2>
+<p><em>Not found in the codebase — needs a decision.</em></p>
+<h2>Core loop</h2>
+<ul>
+<li>Entry point: <code>GameDefaultMap=/Game/ThirdPerson/Lvl_ThirdPerson</code> with <code>GlobalDefaultGameMode=/Game/ThirdPerson/Blueprints/BP_ThirdPersonGameMode</code> (<code>Config/DefaultEngine.ini</code>).</li>
+<li>Player state lives in <code>Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset</code>, driven by Enhanced Input actions <code>IA_Move</code>, <code>IA_Jump</code>, <code>IA_Look</code>, <code>IA_MouseLook</code> (<code>Content/Input/Actions/</code>).</li>
+<li>The level contains interactable target, door, and jump-pad prototypes (<code>Content/LevelPrototyping/Interactable/</code>), suggesting a move-shoot-targets loop.</li>
+<li>The minute-to-minute loop (combat resolution, scoring, win/lose) is implemented in Blueprint assets, which are binary and unreadable as text.</li>
+</ul>
+<p>What does a play session actually ask the player to do, and when does it end?</p>
+<h2>Gameplay systems</h2>
+<ul>
+<li>Third-person character: <code>Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter.uasset</code></li>
+<li>Game mode: <code>Content/ThirdPerson/Blueprints/BP_ThirdPersonGameMode.uasset</code></li>
+<li>Player controller: <code>Content/ThirdPerson/Blueprints/BP_ThirdPersonPlayerController.uasset</code></li>
+<li>Input actions (Enhanced Input): <code>Content/Input/Actions/IA_Move.uasset</code>, <code>IA_Jump.uasset</code>, <code>IA_Look.uasset</code>, <code>IA_MouseLook.uasset</code></li>
+<li>Input mapping contexts: <code>Content/Input/IMC_Default.uasset</code>, <code>Content/Input/IMC_MouseLook.uasset</code></li>
+<li>Touch controls: <code>Content/Input/Touch/UI_Thumbstick.uasset</code>, <code>UI_TouchSimple.uasset</code>, <code>BPI_TouchInterface.uasset</code></li>
+<li>Interactables: <code>Content/LevelPrototyping/Interactable/Door/</code>, <code>JumpPad/</code>, <code>Target/</code></li>
+<li>Gameplay StateTree plugin enabled in <code>ActionCombat.uproject</code> (AI/behavior logic likely lives there, in binary assets)</li>
+</ul>
+<p>Combat, damage, ability, and AI behavior code is Blueprint-only and could not be read as text.</p>
+<h2>Progression &amp; economy</h2>
+<p><em>Not found in the codebase — needs a decision.</em></p>
+<h2>Story &amp; world</h2>
+<ul>
+<li>One level: <code>Content/ThirdPerson/Lvl_ThirdPerson.umap</code> (with external actors under <code>Content/__ExternalActors__/ThirdPerson/Lvl_ThirdPerson/</code>).</li>
+<li>No dialogue, narrative, or world-text directories exist.</li>
+</ul>
+<p>Is there any narrative intent for this level, or is it purely a combat sandbox?</p>
+<h2>Interface &amp; controls</h2>
+<ul>
+<li>Enhanced Input is the input stack: <code>DefaultPlayerInputClass=/Script/EnhancedInput.EnhancedPlayerInput</code> (<code>Config/DefaultInput.ini</code>).</li>
+<li>Keyboard/mouse actions: move, jump, look, mouse-look (<code>Content/Input/Actions/</code>), contexts <code>IMC_Default</code> and <code>IMC_MouseLook</code>.</li>
+<li>Touch interface: on-screen thumbstick and simple touch UI (<code>Content/Input/Touch/</code>), with a <code>BPI_TouchInterface</code> blueprint interface.</li>
+<li>Viewport mouse capture is <code>CapturePermanently_IncludingInitialMouseDown</code> (<code>Config/DefaultInput.ini</code>).</li>
+<li>No menus, HUD, or settings screens found as separate assets.</li>
+</ul>
+<h2>Art style</h2>
+<ul>
+<li>UE5 template mannequin characters: meshes, materials, textures, animation rigs under <code>Content/Characters/Mannequins/</code>.</li>
+<li>Prototype-grid level materials (<code>M_PrototypeGrid</code>, <code>MI_PrototypeGrid_Gray</code>, flat-color materials) and primitive meshes (cube, cylinder, ramp, chamfer cube FBX) under <code>Content/LevelPrototyping/</code>.</li>
+<li>Everything visible is UE5 template or greybox prototype art; no custom art direction is present in the file tree. Art style beyond that is a human judgement.</li>
+</ul>
+<h2>Audio</h2>
+<p><em>Not found in the codebase — needs a decision.</em></p>
+<h2>Content inventory</h2>
+<ul>
+<li>Levels: 1 — <code>Content/ThirdPerson/Lvl_ThirdPerson.umap</code></li>
+<li>Blueprint/asset files: 234 <code>.uasset</code> total</li>
+<li>Static meshes: 10 <code>.fbx</code> sources plus derived <code>.uasset</code> meshes in <code>Content/LevelPrototyping/Meshes/</code></li>
+<li>Input: 4 input actions, 2 mapping contexts, 3 touch assets in <code>Content/Input/</code></li>
+<li>Blueprints (top level): 3 in <code>Content/ThirdPerson/Blueprints/</code></li>
+<li>Interactable prototypes: 3 categories (Door, JumpPad, Target) in <code>Content/LevelPrototyping/Interactable/</code></li>
+<li>Textures/materials: mannequin set in <code>Content/Characters/Mannequins/</code>, grid set in <code>Content/LevelPrototyping/Materials/</code> and <code>Textures/</code></li>
+<li>No audio, UI widget, save-data, or dialogue assets found</li>
+</ul>
+<h2>Technical notes</h2>
+<ul>
+<li>Engine: Unreal Engine 5.6 (<code>ActionCombat.uproject</code>), Blueprint-only — no <code>Source/</code> directory, no C++ classes.</li>
+<li>Plugins: <code>ModelingToolsEditorMode</code> (editor-only), <code>GameplayStateTree</code>.</li>
+<li>Renderer: DX12 (<code>DefaultGraphicsRHI_DX12</code>), forward shading off, anisotropic filtering off, Desktop hardware target (<code>Config/DefaultEngine.ini</code>).</li>
+<li>Input: Enhanced Input classes (<code>Config/DefaultInput.ini</code>).</li>
+<li>Build tooling: none in repo — no <code>Source/</code>, no <code>.Target.cs</code>, no CI config; opened and built by the Unreal Editor directly.</li>
+<li>Repo structure (top two levels): <code>ActionCombat.uproject</code> — project manifest; <code>Config/</code> — five Default*.ini files; <code>Content/</code> — <code>Characters/</code>, <code>Input/</code>, <code>LevelPrototyping/</code>, <code>ThirdPerson/</code>, <code>__ExternalActors__/</code>, <code>__ExternalObjects__/</code>; <code>README.md</code>, <code>.gitignore</code>.</li>
+<li>All gameplay logic lives in binary Blueprint <code>.uasset</code> files, which the scan skips as unreadable asset binaries; only configuration and directory structure could be read.</li>
+</ul>
